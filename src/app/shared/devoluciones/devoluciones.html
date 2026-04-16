@@ -1,0 +1,188 @@
+<div class="dev-wrapper">
+<div class="page" id="formulario">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-logo">
+      <img src="https://cas.telconet.ec/cas/images/img-01.png" alt="TELCONET"
+           onerror="this.onerror=null; this.parentNode.innerHTML='<div style=\'font-weight:bold;font-size:11px;color:#003366;\'>TELCONET</div>';">
+    </div>
+    <div class="header-title">SOLICITUD / DEVOLUCIÓN A BODEGA</div>
+    <div class="header-code">
+      <span><b>Código:</b> FOR BOD 01</span>
+      <span><b>Versión:</b> 1 (28/02/2025)</span>
+      <span><b>Página:</b> 1 de 1</span>
+    </div>
+  </div>
+
+  <!-- TIPO: Solicitud / Devolución -->
+  <div class="tipo-section">
+    <label class="tipo-opcion">
+      <input type="radio" name="tipoFormulario" value="solicitud">
+      Solicitud
+    </label>
+    <label class="tipo-opcion">
+      <input type="radio" name="tipoFormulario" value="devolucion">
+      Devolución
+    </label>
+  </div>
+
+  <!-- DATOS -->
+  <div class="datos-section">
+    <table class="datos-tabla">
+      <thead>
+        <tr>
+          <th>FECHA</th>
+          <th>SOLICITADO POR:</th>
+          <th>AUTORIZADO POR:</th>
+          <th>DEPARTAMENTO / DIVISIÓN:</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><input type="date"   id="inputFecha"></td>
+          <td><input type="text"   id="inputSolicitado"></td>
+          <td><input type="text"   id="inputAutorizado"></td>
+          <td><input type="text"   id="inputDepartamento"></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TABLA DE EQUIPOS -->
+  <div class="tabla-container">
+    <table class="equipos-table" id="equiposTable">
+      <thead>
+        <tr>
+          <th style="width:55px;">Cant. Solicitada / Devuelta</th>
+          <th style="width:65px;">Código NAF</th>
+          <th>Descripción / Comentarios / Motivo</th>
+          <th style="width:65px;">Marca</th>
+          <th style="width:65px;">Modelo</th>
+          <th style="width:75px;">Serie</th>
+          <th style="width:70px;">N° Pedido</th>
+          <th style="width:85px;">Destino / Cliente / Ciudad</th>
+          <th style="width:75px;">Técnico Asignado</th>
+          <th class="col-btn" style="width:20px;"></th>
+        </tr>
+      </thead>
+      <tbody id="equiposTableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="table-actions">
+    <button class="btn-add" (click)="agregarFila()">+ Añadir Fila</button>
+  </div>
+
+  <!-- OBSERVACIONES -->
+  <div class="obs-section">
+    <table class="obs-tabla">
+      <tr>
+        <td class="obs-label">Observaciones:</td>
+        <td>
+          <textarea id="observaciones" class="obs-textarea"
+                    (input)="autoResize($any($event.target))"></textarea>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- BOTONES -->
+  <div class="btn-wrap">
+    <button class="btn btn-limpiar"    (click)="limpiarTodo()">🔄 Limpiar Todo</button>
+    <button class="btn btn-guardar"    (click)="abrirModal()">💾 Guardar</button>
+    <button class="btn btn-actualizar" (click)="actualizar()">✏️ Actualizar</button>
+    <button class="btn btn-buscar"     (click)="abrirModalBuscar()">🔍 Buscar</button>
+  </div>
+
+</div>
+</div>
+
+<!-- ===== MODAL GUARDAR ===== -->
+@if (modalGuardarVisible) {
+  <div class="modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 flex flex-col gap-4">
+
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-semibold text-slate-800">Guardar registro</h2>
+        <button (click)="cerrarModalGuardar()"
+                class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label class="text-xs font-medium text-slate-600">Número de referencia</label>
+        <input type="text"
+               [value]="nroReferencia"
+               (input)="nroReferencia = $any($event.target).value"
+               placeholder="Ej: REF-001"
+               class="border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-300">
+      </div>
+
+      <div class="flex gap-3 justify-end pt-1">
+        <button (click)="confirmarGuardar()"
+                class="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors">
+          💾 Confirmar
+        </button>
+        <button (click)="cerrarModalGuardar()"
+                class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition-colors">
+          Cancelar
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+
+<!-- ===== MODAL BUSCAR ===== -->
+@if (modalBuscarVisible) {
+  <div class="modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 flex flex-col gap-4">
+
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-semibold text-slate-800">Buscar registro</h2>
+        <button (click)="cerrarModalBuscar()"
+                class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+      </div>
+
+      <!-- Input búsqueda -->
+      <div class="flex gap-2">
+        <input type="text"
+               [value]="campoBusqueda"
+               (input)="campoBusqueda = $any($event.target).value"
+               (keydown.enter)="buscarRegistro()"
+               placeholder="Número de referencia..."
+               class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-300">
+        <button (click)="buscarRegistro()"
+                class="px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors">
+          🔍 Buscar
+        </button>
+      </div>
+
+      <!-- Resultados -->
+      @if (resultados.length > 0) {
+        <div class="flex flex-col gap-2 max-h-60 overflow-y-auto">
+          @for (r of resultados; track r.id) {
+            <div class="flex items-center justify-between border border-slate-200 rounded-lg px-4 py-3 hover:bg-slate-50">
+              <div class="flex flex-col text-sm">
+                <span class="font-semibold text-slate-800">{{ r.nroReferencia }}</span>
+                <span class="text-slate-500 text-xs">{{ r.fecha }} — {{ r.solicitadoPor }}</span>
+              </div>
+              <button (click)="seleccionarRegistro(r)"
+                      class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors">
+                Cargar
+              </button>
+            </div>
+          }
+        </div>
+      }
+
+      <div class="flex justify-end pt-1">
+        <button (click)="cerrarModalBuscar()"
+                class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition-colors">
+          Cerrar
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
